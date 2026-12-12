@@ -9,6 +9,9 @@
 
 [versions]
 loom = "1.17.19"
+# Read by cqb13/meteor-addon-scanner to list the addon on meteoraddons.com.
+# The build itself takes the Minecraft/Meteor pair from version.properties.
+minecraft = "26.3"
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }
