@@ -1,0 +1,5 @@
+{
+  "description": "Meteor addon with 60+ modules, custom commands and HUD elements for anarchy, griefing and quality of life.",
+  "tags": ["Utility", "PvP", "Render", "World"],
+  "supported_versions": ["26.3", "26.2", "26.1.2", "1.21.11"]
+}
