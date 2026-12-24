@@ -37,7 +37,7 @@ public final class LegacyTextFormatter {
 
     private static Style applyCode(Style style, ChatFormatting formatting) {
         if (formatting == ChatFormatting.RESET) return Style.EMPTY;
-        if (formatting.ordinal() < ChatFormatting.RESET.ordinal()) return Style.EMPTY.withColor(formatting);
+        if (formatting.ordinal() <= ChatFormatting.WHITE.ordinal()) return Style.EMPTY.withColor(formatting);
         return switch (formatting) {
             case BOLD -> style.withBold(true);
             case ITALIC -> style.withItalic(true);

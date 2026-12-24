@@ -496,21 +496,23 @@ public class Actions extends Module {
 
         drainClientThreadTasks();
 
-        while (!delayedActions.isEmpty()) {
+        int delayBudget = 32;
+        while (delayBudget-- > 0 && !delayedActions.isEmpty()) {
             DelayedAction da = delayedActions.peek();
             if (now >= da.executeAt) {
                 delayedActions.poll();
-                fire(da.action);
+                fireQueued(da.action);
             } else {
                 break;
             }
         }
 
-        while (!scheduledActions.isEmpty()) {
+        int scheduleBudget = 32;
+        while (scheduleBudget-- > 0 && !scheduledActions.isEmpty()) {
             ScheduledAction sa = scheduledActions.peek();
             if (currentTick >= sa.executeTick) {
                 scheduledActions.poll();
-                fire(sa.action);
+                fireQueued(sa.action);
             } else {
                 break;
             }
@@ -933,6 +935,7 @@ public class Actions extends Module {
     }
 
     private void checkOnDeathTrigger() {
+        if (wasDead && mc.player.getHealth() > 0) wasDead = false;
         if (!onDeathEnabled.get()) return;
         float currentHealth = mc.player.getHealth();
         if (currentHealth <= 0 && !wasDead) {
@@ -1120,6 +1123,12 @@ public class Actions extends Module {
         if (now - lastFireTime < globalCooldownMs.get()) return;
         lastFireTime = now;
 
+        fireQueued(action);
+    }
+
+    private void fireQueued(String action) {
+        if (action == null || action.isEmpty()) return;
+
         totalActionsFired++;
 
         String[] actionParts = action.split(";;");
@@ -1191,7 +1200,7 @@ public class Actions extends Module {
                 String rest = action.substring(9);
                 int spaceIdx = rest.indexOf(' ');
                 if (spaceIdx > 0) {
-                    long ticks = Long.parseLong(rest.substring(0, spaceIdx).trim());
+                    long ticks = Math.max(1L, Long.parseLong(rest.substring(0, spaceIdx).trim()));
                     String subAction = rest.substring(spaceIdx + 1).trim();
                     scheduledActions.add(new ScheduledAction(subAction, currentTick + ticks));
                 }

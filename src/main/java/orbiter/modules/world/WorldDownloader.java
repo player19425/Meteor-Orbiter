@@ -246,7 +246,14 @@ public class WorldDownloader extends Module {
 
         Path savePath = buildSavePath();
         saveManager = new SwdSaveManager(mc, savePath);
-        saveManager.start(worldName.get().isBlank() ? savePath.getFileName().toString() : worldName.get());
+        try {
+            saveManager.start(worldName.get().isBlank() ? savePath.getFileName().toString() : worldName.get());
+        } catch (RuntimeException e) {
+            error("World download failed to start: %s", e.getMessage());
+            saveManager = null;
+            toggle();
+            return;
+        }
 
         lastClicked = null;
         lastScreen = null;
@@ -390,7 +397,8 @@ public class WorldDownloader extends Module {
     private void scanAndOpenNearbyContainers() {
         if (mc.player == null || mc.level == null || mc.gameMode == null) return;
         if (ClientCompat.screen() != null) return;
-        if (lastContainerOpenTick > 0 && mc.player.tickCount - lastContainerOpenTick < 20) return;
+        int sinceContainerOpen = mc.player.tickCount - lastContainerOpenTick;
+        if (lastContainerOpenTick > 0 && sinceContainerOpen >= 0 && sinceContainerOpen < 20) return;
 
         BlockPos center = mc.player.blockPosition();
         int r = detectRadius.get();
@@ -457,7 +465,7 @@ public class WorldDownloader extends Module {
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 long key = ChunkPos.pack(pcx + dx, pcz + dz);
-                if (!savedChunks.contains(key)) dirtyChunks.add(key);
+                if (!saveOnlyChanged.get() || !savedChunks.contains(key)) dirtyChunks.add(key);
             }
         }
     }
@@ -619,9 +627,11 @@ public class WorldDownloader extends Module {
                 packet.runUpdates((pos, state) -> dirtyChunks.add(ChunkPos.pack(pos)));
             }
         } else if (event.packet instanceof ClientboundAwardStatsPacket packet) {
-            saveManager.cacheStatsPacket(packet);
+            var mgr = saveManager;
+            if (mgr != null) mc.execute(() -> mgr.cacheStatsPacket(packet));
         } else if (event.packet instanceof ClientboundUpdateAdvancementsPacket packet) {
-            saveManager.cacheAdvancementPacket(packet);
+            var mgr = saveManager;
+            if (mgr != null) mc.execute(() -> mgr.cacheAdvancementPacket(packet));
         }
     }
 
@@ -686,12 +696,19 @@ public class WorldDownloader extends Module {
         }
 
         if (saveContainers.get() && closed instanceof AbstractContainerScreen<?> handled) {
+            if (closed instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) {
+                lastClicked = null;
+                if (saveManager != null) saveManager.lastClicked = null;
+                return;
+            }
             List<ItemStack> items = new ArrayList<>(handled.getMenu().getItems());
 
             if (closed.getTitle().getString().equals(Component.translatable("container.enderchest").getString())) {
                 List<ItemStack> chestItems = new ArrayList<>(items.subList(0, Math.min(27, items.size())));
                 saveManager.cacheEnderChest(mc.player.getUUID(), chestItems);
                 if (statusMessages.get()) info("Saved ender chest");
+                lastClicked = null;
+                if (saveManager != null) saveManager.lastClicked = null;
                 return;
             }
 
@@ -710,6 +727,8 @@ public class WorldDownloader extends Module {
                 saveManager.saveChunkAt(entity.blockPosition());
                 if (statusMessages.get()) info("Saved entity inventory for " + entity.getName().getString());
             }
+            lastClicked = null;
+            if (saveManager != null) saveManager.lastClicked = null;
         }
     }
 

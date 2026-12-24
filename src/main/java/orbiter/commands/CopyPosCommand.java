@@ -2,7 +2,7 @@ package orbiter.commands;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import orbiter.util.CameraPosition;
 
 public class CopyPosCommand extends Command {
@@ -12,7 +12,7 @@ public class CopyPosCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(ctx -> copy(CameraPosition.coords()));
 
         builder.then(literal("look").executes(ctx -> copy(CameraPosition.coordsWithLook())));

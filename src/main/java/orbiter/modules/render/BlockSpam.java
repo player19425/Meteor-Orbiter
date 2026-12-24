@@ -108,6 +108,8 @@ public final class BlockSpam extends CreativeSafetyModule {
         .name("nearest-range").description("Maximum range when centering on the nearest other player.").defaultValue(64).min(1).sliderRange(1, 256)
         .visible(() -> centerTargetMode.get() == CenterTargetMode.NearestPlayer).build());
 
+    private long centerWarnAtMs;
+
     private final Setting<Integer> rainHeight = sgRain.add(new IntSetting.Builder()
         .name("rain-height").description("How many blocks above the target the rain starts.").defaultValue(40).min(5).sliderRange(5, 120)
         .visible(() -> mode.get() == Mode.Rain).build());
@@ -255,7 +257,11 @@ public final class BlockSpam extends CreativeSafetyModule {
         } else {
             Vec3 center = resolveTargetPosition();
             if (center == null) {
-                warning("Could not resolve the target position client-side for Rain + Setblock. Use Self, Nearest Player, a player name, or Fixed Position.");
+                long now = System.currentTimeMillis();
+                if (now - centerWarnAtMs > 5000) {
+                    centerWarnAtMs = now;
+                    warning("Could not resolve the target position client-side for Rain + Setblock. Use Self, Nearest Player, a player name, or Fixed Position.");
+                }
                 return;
             }
             StringBuilder sb = new StringBuilder(96);

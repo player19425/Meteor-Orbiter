@@ -111,7 +111,7 @@ public class UUIDBan extends Module {
                 if (generation != lookupGeneration || !isActive() || mc.player == null || mc.player.connection == null) return;
                 UUID uuid = MojangApiUtil.parseUuid(uuidStr);
                 if (uuid == null) {
-                    warning("Could not resolve UUID for " + name + ".");
+                    warning("Could not resolve UUID for %s.", name);
                     toggle();
                     return;
                 }
@@ -165,7 +165,7 @@ public class UUIDBan extends Module {
 
         EntityType<?> type = resolveEntityType();
         if (type == null) {
-            warning("Invalid entity type: " + entityTypeStr.get());
+            warning("Invalid entity type: %s", entityTypeStr.get());
             return;
         }
 

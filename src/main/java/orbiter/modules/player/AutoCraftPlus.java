@@ -338,6 +338,8 @@ public class AutoCraftPlus extends Module {
 
                     mc.gameMode.handleContainerInput(syncId, resultSlot, 0, ContainerInput.QUICK_MOVE, mc.player);
                     totalCrafted++;
+                    sameGridStreak = 0;
+                    lastGridSignature = "";
                 }
 
                 if (!mc.player.containerMenu.getCarried().isEmpty()) {

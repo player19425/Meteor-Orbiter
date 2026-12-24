@@ -100,6 +100,8 @@ public class Restock extends Module {
 
         Inventory playerInv = mc.player.getInventory();
 
+        if (handler instanceof net.minecraft.world.inventory.InventoryMenu) return;
+
         boolean isContainerOpen = handler.slots.stream().anyMatch(slot -> slot.container != playerInv);
         if (!isContainerOpen) return;
 
@@ -183,6 +185,7 @@ public class Restock extends Module {
         for (int i = 0; i < handler.slots.size(); i++) {
             Slot slot = handler.slots.get(i);
             if (slot.container == playerInv) continue;
+        if (slot instanceof net.minecraft.world.inventory.ResultSlot) continue;
             if (!slot.hasItem()) continue;
 
             ItemStack stack = slot.getItem();

@@ -1,6 +1,7 @@
 package orbiter.modules.world;
 
 import orbiter.Orbiter;
+import orbiter.util.CommandTree;
 import orbiter.util.CommandUtils;
 import orbiter.util.GlobalSendLimiter;
 import meteordevelopment.meteorclient.events.world.TickEvent;
@@ -26,6 +27,7 @@ public class OperatorNuker extends CreativeSafetyModule {
             .description("Nuke radius.")
             .defaultValue(10)
             .min(1)
+            .max(64)
             .sliderRange(1, 50)
             .build());
 
@@ -310,11 +312,8 @@ public class OperatorNuker extends CreativeSafetyModule {
     private boolean hasCommandPermission() {
         if (mc.player == null || mc.player.connection == null) return false;
 
-        var dispatcher = mc.player.connection.getCommands();
-        if (dispatcher == null || dispatcher.getRoot() == null) return false;
-
-        return dispatcher.getRoot().getChild("fill") != null
-                || dispatcher.getRoot().getChild("setblock") != null;
+        return CommandTree.hasCommand(mc.player.connection, "fill")
+                || CommandTree.hasCommand(mc.player.connection, "setblock");
     }
 
     private int worldBottomY() {

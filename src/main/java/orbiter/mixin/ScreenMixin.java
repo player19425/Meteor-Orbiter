@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.Slot;
 import orbiter.modules.misc.ItemStealer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +21,8 @@ public class ScreenMixin {
         Screen self = (Screen) (Object) this;
         if (!(self instanceof AbstractContainerScreen<?> screen)) return;
 
-        Slot hoveredSlot = ((HandledScreenAccessor) screen).getHoveredSlot();
+        SlotWidget hoveredWidget = ((HandledScreenAccessor) screen).orbiter$getHoveredSlot();
+        Slot hoveredSlot = hoveredWidget == null ? null : hoveredWidget.slot();
         if (hoveredSlot == null || !hoveredSlot.hasItem()) return;
 
         Minecraft mc = Minecraft.getInstance();

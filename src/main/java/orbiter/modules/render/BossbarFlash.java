@@ -232,15 +232,22 @@ public class BossbarFlash extends CreativeSafetyModule {
         commandBatcher.clear();
         if (autoCleanup.get() && mc.player != null && mc.player.connection != null) {
             int removed = 0;
+            boolean complete = true;
             for (int i = 0; i < createdBars.length; i++) {
                 if (!createdBars[i]) continue;
+                if (!GlobalSendLimiter.tryAcquireOne()) { complete = false; break; }
                 mc.player.connection.sendCommand(CommandUtils.vanilla("bossbar remove orbiter:bar_" + i));
                 removed++;
             }
             if (removed > 0) info("Removed " + removed + " tracked boss bars.");
+            if (complete) {
+                createdBars = new boolean[Math.max(1, maxBars.get())];
+                states = new BossbarState[createdBars.length];
+            }
+        } else {
+            createdBars = new boolean[Math.max(1, maxBars.get())];
+            states = new BossbarState[createdBars.length];
         }
-        createdBars = new boolean[Math.max(1, maxBars.get())];
-        states = new BossbarState[createdBars.length];
     }
 
     @EventHandler

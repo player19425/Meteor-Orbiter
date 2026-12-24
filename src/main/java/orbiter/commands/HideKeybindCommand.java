@@ -5,7 +5,7 @@ import meteordevelopment.meteorclient.commands.Command;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -30,7 +30,7 @@ public class HideKeybindCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("enable")
             .executes(ctx -> apply(true, false))
             .then(literal("permanent").executes(ctx -> apply(true, true)))
@@ -131,7 +131,7 @@ public class HideKeybindCommand extends Command {
                 while ((n = reader.read(buf)) != -1) sb.append(buf, 0, n);
                 json = sb.toString();
             }
-            hidden = json.contains("\"hidden\":true");
+            hidden = json.contains("\"hidden\":true") && json.contains("\"permanent\":true");
             permanent = json.contains("\"permanent\":true");
         } catch (IOException ignored) {}
     }

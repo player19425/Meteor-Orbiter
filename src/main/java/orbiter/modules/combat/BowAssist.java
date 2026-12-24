@@ -395,7 +395,7 @@ public class BowAssist extends Module {
         submitAim(aimPoint);
 
         if (renderMode.get() != RenderMode.Off) {
-            simulateTrajectory(origin, lastCalculatedYaw, solution.pitch, currentCharge, trajectoryPoints);
+            simulateTrajectory(origin, solution.yaw, solution.pitch, currentCharge, trajectoryPoints);
         } else {
             trajectoryPoints.clear();
         }
@@ -493,7 +493,7 @@ public class BowAssist extends Module {
         ).normalize();
 
         double dot = look.dot(diff);
-        return Math.toDegrees(Math.acos(Mth.clamp(dot, -1.0, 1.0)));
+        return Math.toDegrees(Math.acos(Math.clamp(dot, -1.0, 1.0)));
     }
 
     private boolean hasLineOfSight(Vec3 from, LivingEntity target) {

@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class WorldWeatherMixin {
     @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$getRainGradient(float tickDelta, CallbackInfoReturnable<Float> cir) {
+        if (!((Object) this instanceof net.minecraft.client.multiplayer.ClientLevel)) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null) return;
 
@@ -20,6 +21,7 @@ public abstract class WorldWeatherMixin {
 
     @Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$getThunderGradient(float tickDelta, CallbackInfoReturnable<Float> cir) {
+        if (!((Object) this instanceof net.minecraft.client.multiplayer.ClientLevel)) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null) return;
 
@@ -29,6 +31,7 @@ public abstract class WorldWeatherMixin {
 
     @Inject(method = "isRaining", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$isRaining(CallbackInfoReturnable<Boolean> cir) {
+        if (!((Object) this instanceof net.minecraft.client.multiplayer.ClientLevel)) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null) return;
 
@@ -39,6 +42,7 @@ public abstract class WorldWeatherMixin {
 
     @Inject(method = "getOverworldClockTime", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$getTimeOfDay(CallbackInfoReturnable<Long> cir) {
+        if (!((Object) this instanceof net.minecraft.client.multiplayer.ClientLevel)) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null || !module.shouldFakeTime()) return;
 

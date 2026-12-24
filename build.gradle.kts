@@ -1,4 +1,4 @@
-// Meteor Orbiter for Minecraft 26.3, standalone project.
+// Meteor Orbiter for Minecraft 26.4.1, standalone project.
 //
 //   gradlew build        -> build the jar
 //   gradlew runClient    -> launch a dev client with the addon loaded
@@ -71,7 +71,15 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    val compatible = "~" + mc.replace("-pre-", "-pre.").replace("-rc-", "-rc.")
+    // Stable releases are compatible across patch releases (26.4.1 -> ~26.4),
+    // matching what Meteor Client itself declares.
+    val stable = Regex("""^(\d{2})\.([1-9]\d*)(?:\.(\d+))?$""").matchEntire(mc)
+    val compatible = if (stable != null) {
+        val (year, drop, _) = stable.destructured
+        "~$year.$drop"
+    } else {
+        "~" + mc.replace("-pre-", "-pre.").replace("-rc-", "-rc.")
+    }
 
     val tokens = mapOf(
         "version" to project.version.toString(),

@@ -1,6 +1,7 @@
 package orbiter.modules.player;
 
 import orbiter.Orbiter;
+import orbiter.compat.PacketCompat;
 import meteordevelopment.meteorclient.events.entity.player.StartBreakingBlockEvent;
 import meteordevelopment.meteorclient.events.game.SendMessageEvent;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
@@ -50,6 +51,7 @@ public class ClientSideMine extends Module {
     private final Map<BlockPos, BlockState> originalStates = new ConcurrentHashMap<>();
     private boolean expectingTeleport = false;
     private int teleportCooldown = 0;
+    private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> lastDimension;
 
     public ClientSideMine() {
         super(Orbiter.CATEGORY, "client-side-mine", "Instantly breaks blocks client-side.");
@@ -129,6 +131,11 @@ public class ClientSideMine extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
+        if (mc.level != null && !mc.level.dimension().equals(lastDimension)) {
+            lastDimension = mc.level.dimension();
+            clientMinedBlocks.clear();
+            originalStates.clear();
+        }
         if (teleportCooldown > 0) {
             teleportCooldown--;
             if (teleportCooldown == 0) {
@@ -141,7 +148,12 @@ public class ClientSideMine extends Module {
     private void onPacketReceive(PacketEvent.Receive event) {
         if (mc.player == null || mc.level == null) return;
 
-        if (antiRubberBand.get() && expectingTeleport && event.packet instanceof ClientboundPlayerPositionPacket) {
+        if (antiRubberBand.get() && expectingTeleport && event.packet instanceof ClientboundPlayerPositionPacket packet) {
+            if (mc.player.position().distanceToSqr(packet.change().position()) > 64.0 * 64.0) {
+                expectingTeleport = false;
+                return;
+            }
+            if (mc.player.connection != null) PacketCompat.acceptTeleport(mc.player.connection, mc.player, packet.id());
             event.cancel();
             mc.execute(() -> {
                 if (mc.level == null) return;

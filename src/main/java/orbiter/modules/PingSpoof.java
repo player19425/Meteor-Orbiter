@@ -124,10 +124,13 @@ public class PingSpoof extends Module {
         }
 
         private static String extractString(String json, String key) {
-            String search = "\"" + key + "\":\"";
-            int start = json.indexOf(search);
+            String token = "\"" + key + "\"";
+            int start = json.indexOf(token);
             if (start < 0) return "";
-            start += search.length();
+            start += token.length();
+            while (start < json.length() && (json.charAt(start) == ':' || Character.isWhitespace(json.charAt(start)))) start++;
+            if (start >= json.length() || json.charAt(start) != '"') return "";
+            start++;
             int end = json.indexOf("\"", start);
             if (end < 0) return "";
             return json.substring(start, end).replace("\\\"", "\"").replace("\\\\", "\\");
@@ -471,6 +474,10 @@ public class PingSpoof extends Module {
     }
 
     private void queuePacket(Packet<?> packet, long delayMs) {
+        if (packet instanceof ServerboundKeepAlivePacket || packet instanceof ServerboundPongPacket) {
+            sendNow(packet);
+            return;
+        }
         synchronized (queueLock) {
             if (delayedPackets.size() >= maxQueuedPackets.get()) {
                 switch (queueOverflowMode.get()) {

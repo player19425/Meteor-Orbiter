@@ -9,7 +9,7 @@ import java.util.List;
 
 public final class DisplayTextSanitizer {
 
-    private static final int MAX_ANALYZED_NODES = 256;
+    private static final int MAX_ANALYZED_NODES = 2048;
 
     private DisplayTextSanitizer() {}
 
@@ -60,6 +60,10 @@ public final class DisplayTextSanitizer {
             }
             List<Component> siblings = component.getSiblings();
             for (int index = siblings.size() - 1; index >= 0; index--) {
+                if (cost.nodeCount + stack.size() >= MAX_ANALYZED_NODES) {
+                    cost.truncated = true;
+                    return cost;
+                }
                 stack.addLast(new VisitNode(siblings.get(index), node.depth + 1));
             }
         }
@@ -85,7 +89,7 @@ public final class DisplayTextSanitizer {
         if (style.getClickEvent() != null) score += 2;
         if (style.getHoverEvent() != null) score += 2;
         if (style.getInsertion() != null) score++;
-        if (!style.getFont().toString().equals("minecraft:default")) score++;
+        if (!style.getFont().equals(net.minecraft.network.chat.FontDescription.DEFAULT)) score++;
         return score;
     }
 

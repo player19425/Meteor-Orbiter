@@ -15,6 +15,7 @@ public abstract class PlayerEntityVisualSpoofMixin {
     private void orbiter$isCreative(CallbackInfoReturnable<Boolean> cir) {
         ClientSideThings module = ClientSpoofState.module();
         if (module == null || !module.visualCreativeEnabled()) return;
+        if (!ClientSpoofState.isHudRenderScope()) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;

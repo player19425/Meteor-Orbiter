@@ -342,8 +342,9 @@ public class AimAssistPlus extends Module {
 
     @EventHandler
     private void onRender3D(Render3DEvent event) {
-        if (renderTarget.get() && target instanceof LivingEntity) {
-            AABB box = target.getBoundingBox();
+        Entity t = target;
+        if (renderTarget.get() && t instanceof LivingEntity living) {
+            AABB box = living.getBoundingBox();
             event.renderer.box(box, targetColor.get(), targetColor.get(), ShapeMode.Both, 0);
         }
     }
@@ -412,7 +413,7 @@ public class AimAssistPlus extends Module {
         double horizontalDist = Math.sqrt(dx * dx + dz * dz);
 
         double smoothingFactor = smoothing.get();
-        double speedFactor = instant.get() ? 1.0 : Mth.clamp(yawSpeed.get() / 20.0 * (1.0 - smoothingFactor), 0.05, 1.0);
+        double speedFactor = instant.get() ? 1.0 : Math.clamp(yawSpeed.get() / 20.0 * (1.0 - smoothingFactor), 0.05, 1.0);
         CombatRequest.Profile profile = new CombatRequest.Profile(
             speedFactor,
             smoothingFactor,

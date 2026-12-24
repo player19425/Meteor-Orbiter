@@ -6,6 +6,7 @@
   "client": [
     "ScreenMixin",
     "HandledScreenAccessor",
+    "CommandBoxAccessor",
     "PlayerEntityMixin",
     "PlayerAbsorptionSpoofMixin",
     "ClientDisconnectMixin",
@@ -13,6 +14,7 @@
     "FluidPushMixin",
     "DrawContextItemScaleMixin",
     "HandledScreenMixin",
+    "SlotWidgetMixin",
     "InGameHudHotbarMixin",
     "ControlsListWidgetMixin",
     "EntityFluidInteractionMixin",

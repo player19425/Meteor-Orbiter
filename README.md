@@ -4,7 +4,7 @@
   <p>An addon for <a href="https://meteorclient.com/">Meteor Client</a> that adds 60+ modules, custom commands, and HUD elements for anarchy, griefing, and quality of life.</p>
 
   <a href="https://github.com/player19425/Meteor-Orbiter/releases"><img src="https://img.shields.io/badge/Version-1.0.6-orange" alt="Version"></a>
-  <img src="https://img.shields.io/badge/Minecraft-26.3%20%7C%2026.2%20%7C%2026.1.2%20%7C%201.21.11-blue" alt="Supported Minecraft versions">
+  <img src="https://img.shields.io/badge/Minecraft-26.4.1%20%7C%2026.3%20%7C%2026.2%20%7C%2026.1.2%20%7C%201.21.11-blue" alt="Supported Minecraft versions">
   <img src="https://img.shields.io/badge/Java-25%20%7C%2021-green" alt="Java version">
   <a href="https://github.com/player19425/Meteor-Orbiter/releases"><img src="https://img.shields.io/github/downloads/player19425/Meteor-Orbiter/total?style=flat" alt="Downloads"></a>
   <a href="https://github.com/player19425/Meteor-Orbiter/stargazers"><img src="https://img.shields.io/github/stars/player19425/Meteor-Orbiter?style=flat&cacheSeconds=3600" alt="Stars"></a>
@@ -35,14 +35,15 @@ Everything is organized into five in-game categories:
 
 | Minecraft | Meteor | Java | Loom plugin |
 |---|---|---|---|
+| 26.4.1 / 26.4 | 26.4.1 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.3 | 26.3 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.2 | 26.2 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.1.2 | 26.1.2 | 25+ | `net.fabricmc.fabric-loom` |
 | 1.21.11 | 1.21.11 | 21+ | `net.fabricmc.fabric-loom` |
 
-[Fabric Loader](https://fabricmc.net/use/installer/) 0.19.3+ is required on every version.
+[Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ is required on every version.
 
-Each released version has its own tag with the whole project at the root, so any of them can be checked out and built on its own. The `26.3` branch is the one that keeps getting updated.
+Each released version has its own tag with the whole project at the root, so any of them can be checked out and built on its own. The `26.4.1` branch is the one that keeps getting updated.
 
 # Building
 
@@ -50,7 +51,7 @@ Each released version has its own tag with the whole project at the root, so any
 gradlew build
 ```
 
-The jar lands in `build/libs/meteor-orbiter-1.0.6-26.3.jar`.
+The jar lands in `build/libs/meteor-orbiter-1.0.6-26.4.1.jar`.
 
 | Command | What it does |
 |---|---|

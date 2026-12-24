@@ -57,7 +57,7 @@ public class Camera360 extends Module {
     public void onDeactivate() {
         restoringPitch = true;
         if (mc.player != null) {
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot(), -90f, 90f));
+            mc.player.setXRot(Math.clamp(mc.player.getXRot(), -90f, 90f));
             rawPitch = mc.player.getXRot();
         }
         restoringPitch = false;
@@ -97,7 +97,7 @@ public class Camera360 extends Module {
         if (mc.getConnection() == null || mc.player == null) return;
 
         float syncYaw = Mth.wrapDegrees(rawYaw);
-        float syncPitch = Mth.clamp(rawPitch, -90f, 90f);
+        float syncPitch = Math.clamp(rawPitch, -90f, 90f);
 
         mc.getConnection().send(new ServerboundMovePlayerPacket.Rot(syncYaw, syncPitch, mc.player.onGround(), mc.player.horizontalCollision));
     }

@@ -60,15 +60,15 @@ public class RotationEngine {
         request = req;
         mode = req.mode();
         CombatRequest.Profile p = req.profile();
-        stiffness = Mth.clamp(p.speed() * 2.2, 0.15, 2.0);
-        damping = Mth.clamp(p.damping(), 0.3, 1.0);
-        overshoot = Mth.clamp(p.overshoot(), 0.0, 1.0);
+        stiffness = Math.clamp(p.speed() * 2.2, 0.15, 2.0);
+        damping = Math.clamp(p.damping(), 0.3, 1.0);
+        overshoot = Math.clamp(p.overshoot(), 0.0, 1.0);
         jitterYaw = p.jitterYaw();
         jitterPitch = p.jitterPitch();
         maxStep = Math.max(1.0, p.maxDegreesPerTick());
 
         targetYaw = Mth.wrapDegrees((float) yaw);
-        targetPitch = (float) Mth.clamp(pitch, -90.0, 90.0);
+        targetPitch = (float) Math.clamp(pitch, -90.0, 90.0);
 
         if (state == State.Idle) {
             currentYaw = Mth.wrapDegrees(fromYaw);
@@ -82,7 +82,7 @@ public class RotationEngine {
             ticks = 0;
         }
 
-        state = State.Turning;
+        if (state != State.Hold) state = State.Turning;
     }
 
     public void stop() {
@@ -124,7 +124,7 @@ public class RotationEngine {
         double jPitch = jitterPitch > 0 ? Math.cos(gameTime * 0.29 + seed * 1.7) * jitterPitch : 0;
 
         double goalYaw = targetYaw + jYaw;
-        double goalPitch = Mth.clamp(targetPitch + jPitch, -90.0, 90.0);
+        double goalPitch = Math.clamp(targetPitch + jPitch, -90.0, 90.0);
 
         double dYaw = Mth.wrapDegrees(goalYaw - currentYaw);
         double dPitch = goalPitch - currentPitch;
@@ -157,7 +157,7 @@ public class RotationEngine {
         }
 
         currentYaw = Mth.wrapDegrees(currentYaw + (float) stepYaw);
-        currentPitch = Mth.clamp(currentPitch + (float) stepPitch, -90.0f, 90.0f);
+        currentPitch = Math.clamp(currentPitch + (float) stepPitch, -90.0f, 90.0f);
 
         double errorYaw = Math.abs(Mth.wrapDegrees(targetYaw - currentYaw));
         double errorPitch = Math.abs(targetPitch - currentPitch);

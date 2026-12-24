@@ -84,7 +84,7 @@ public class EnchCracker extends Module {
 
     private ScanPhase scanPhase = ScanPhase.IDLE;
     private ScanMode scanMode = ScanMode.MASKED;
-    private final HashSet<Integer> possibleSeeds = new HashSet<>(1 << 20);
+    private final java.util.HashSet<Integer> possibleSeeds = new java.util.HashSet<>(1 << 17);
     private long trueSeed = -1;
     private int power = -1;
     private int lockedPower = -1;

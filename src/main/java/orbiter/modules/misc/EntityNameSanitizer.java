@@ -60,6 +60,10 @@ public final class EntityNameSanitizer {
             }
             List<Component> siblings = component.getSiblings();
             for (int index = siblings.size() - 1; index >= 0; index--) {
+                if (cost.nodeCount + stack.size() >= MAX_ANALYZED_NODES) {
+                    cost.truncated = true;
+                    return cost;
+                }
                 stack.addLast(new VisitNode(siblings.get(index), node.depth + 1));
             }
         }

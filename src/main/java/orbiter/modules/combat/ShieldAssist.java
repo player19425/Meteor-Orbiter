@@ -301,7 +301,7 @@ public class ShieldAssist extends Module {
         Vec3 toSource = sourcePos.subtract(mc.player.position());
         toSource = new Vec3(toSource.x, 0.0, toSource.z).normalize();
         Vec3 view = mc.player.calculateViewVector(0.0F, mc.player.getYHeadRot());
-        double angle = Math.acos(Mth.clamp(toSource.dot(view), -1.0, 1.0));
+        double angle = Math.acos(Math.clamp(toSource.dot(view), -1.0, 1.0));
 
         return angle <= angleLimit * Mth.DEG_TO_RAD;
     }

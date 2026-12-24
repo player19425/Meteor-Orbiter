@@ -258,7 +258,7 @@ public class PrecisionShot extends Module {
         Vec3 vel = initialVelocity(profile, yaw, pitch);
         points.add(pos);
 
-        for (int i = 0; i < maxSteps.get(); i++) {
+        for (int i = 0; i < Math.min(maxSteps.get(), 1000); i++) {
             Vec3 next = pos.add(vel);
             BlockHitResult blockResult = mc.level.clip(new ClipContext(
                 pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));

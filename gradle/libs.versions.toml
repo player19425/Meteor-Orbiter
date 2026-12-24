@@ -8,10 +8,10 @@
 # A module picks whichever matches its target.
 
 [versions]
-loom = "1.17.19"
+loom = "1.20.2"
 # Read by cqb13/meteor-addon-scanner to list the addon on meteoraddons.com.
 # The build itself takes the Minecraft/Meteor pair from version.properties.
-minecraft = "26.3"
+minecraft = "26.4.1"
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }

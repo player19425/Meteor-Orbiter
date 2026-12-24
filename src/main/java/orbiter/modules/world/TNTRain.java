@@ -342,6 +342,8 @@ public class TNTRain extends CreativeSafetyModule {
         radius.set(r);
         height.set(h);
         continuous.set(false);
+        spawnedCount = 0;
+        elapsedTicks = 0;
 
         if (!isActive()) {
             toggle();

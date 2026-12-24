@@ -1,6 +1,7 @@
 package orbiter.modules.world;
 
 import orbiter.Orbiter;
+import orbiter.util.CommandTree;
 import orbiter.util.CommandUtils;
 import orbiter.util.FillCommandIterator;
 import orbiter.util.FastSend;
@@ -723,16 +724,13 @@ public class WorldEraser extends CreativeSafetyModule {
     private boolean hasCommandPermission() {
         if (mc.player == null || mc.player.connection == null) return false;
 
-        var dispatcher = mc.player.connection.getCommands();
-        if (dispatcher == null || dispatcher.getRoot() == null) return false;
-
-        return dispatcher.getRoot().getChild("fill") != null
-                || dispatcher.getRoot().getChild("setblock") != null
-                || dispatcher.getRoot().getChild("clone") != null
-                || dispatcher.getRoot().getChild("sphere") != null
-                || dispatcher.getRoot().getChild("cyl") != null
-                || dispatcher.getRoot().getChild("expand") != null
-                || dispatcher.getRoot().getChild("set") != null;
+        return CommandTree.hasCommand(mc.player.connection, "fill")
+                || CommandTree.hasCommand(mc.player.connection, "setblock")
+                || CommandTree.hasCommand(mc.player.connection, "clone")
+                || CommandTree.hasCommand(mc.player.connection, "sphere")
+                || CommandTree.hasCommand(mc.player.connection, "cyl")
+                || CommandTree.hasCommand(mc.player.connection, "expand")
+                || CommandTree.hasCommand(mc.player.connection, "set");
     }
 
     private int worldTopY() {

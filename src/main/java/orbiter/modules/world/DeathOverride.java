@@ -77,7 +77,7 @@ public class DeathOverride extends CreativeSafetyModule {
             .build());
 
     private final Deque<Long> deathTimes = new ArrayDeque<>();
-    private boolean engaged = false;
+    private volatile boolean engaged = false;
     private boolean freecamStartedByUs = false;
     private Boolean savedShowDeathScreen = null;
     private boolean wasDead = false;

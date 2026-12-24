@@ -672,8 +672,7 @@ public class BlockSpoof extends Module {
             return emeraldColor.get();
         }
         if (highlightGold.get()
-            && (block == Blocks.GOLD_ORE || block == Blocks.DEEPSLATE_GOLD_ORE
-                || block == Blocks.NETHER_GOLD_ORE)) {
+            && (block == Blocks.GOLD_ORE || block == Blocks.DEEPSLATE_GOLD_ORE)) {
             return goldColor.get();
         }
         if (highlightAncientDebris.get() && block == Blocks.ANCIENT_DEBRIS) {

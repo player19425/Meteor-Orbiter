@@ -22,7 +22,7 @@ public abstract class Camera360HandMixin {
     private float orbiter$savedPitch = Float.NaN;
 
     private boolean orbiter$is360Active() {
-        Camera360 mod = (Camera360) Modules.get().get("360-camera");
+        Camera360 mod = Modules.get() == null ? null : Modules.get().get(Camera360.class);
         return mod != null && mod.isActive();
     }
 

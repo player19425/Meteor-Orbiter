@@ -30,36 +30,36 @@ public class CrashFixerTranslatableTextMixin {
     @Unique
     private static final AtomicBoolean logged = new AtomicBoolean(false);
 
-    @Inject(method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true, require = 0)
     private <T> void orbiter$guardPayload1(FormattedText.ContentConsumer<T> visitor, CallbackInfoReturnable<Optional<T>> cir) {
         ServerProtect mod = Modules.get() == null ? null : Modules.get().get(ServerProtect.class);
         if (mod == null || !mod.isActive() || !mod.shouldPayloadGuard() || isPayloadSafe(mod)) return;
         cir.setReturnValue(Optional.empty());
     }
 
-    @Inject(method = "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true, require = 0)
     private <T> void orbiter$guardPayload2(FormattedText.StyledContentConsumer<T> visitor, Style style, CallbackInfoReturnable<Optional<T>> cir) {
         ServerProtect mod = Modules.get() == null ? null : Modules.get().get(ServerProtect.class);
         if (mod == null || !mod.isActive() || !mod.shouldPayloadGuard() || isPayloadSafe(mod)) return;
         cir.setReturnValue(Optional.empty());
     }
 
-    @Redirect(method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
+    @Redirect(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
         require = 0,
-              at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/FormattedText;visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;"))
+              at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/FormattedText;visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;"))
     private <T> Optional<T> orbiter$redirectVisit1(FormattedText instance, FormattedText.ContentConsumer<T> visitor) {
         ServerProtect mod = Modules.get() == null ? null : Modules.get().get(ServerProtect.class);
-        if (mod == null || !mod.isActive() || !mod.shouldRecursionGuard()) return instance.visit(visitor);
-        return guarded(() -> instance.visit(visitor), mod);
+        if (mod == null || !mod.isActive() || !mod.shouldRecursionGuard()) return instance.visitUnbounded(visitor);
+        return guarded(() -> instance.visitUnbounded(visitor), mod);
     }
 
-    @Redirect(method = "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
+    @Redirect(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
         require = 0,
-              at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/FormattedText;visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;"))
+              at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/FormattedText;visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;"))
     private <T> Optional<T> orbiter$redirectVisit2(FormattedText instance, FormattedText.StyledContentConsumer<T> visitor, Style style) {
         ServerProtect mod = Modules.get() == null ? null : Modules.get().get(ServerProtect.class);
-        if (mod == null || !mod.isActive() || !mod.shouldRecursionGuard()) return instance.visit(visitor, style);
-        return guarded(() -> instance.visit(visitor, style), mod);
+        if (mod == null || !mod.isActive() || !mod.shouldRecursionGuard()) return instance.visitUnbounded(visitor, style);
+        return guarded(() -> instance.visitUnbounded(visitor, style), mod);
     }
 
     @Unique

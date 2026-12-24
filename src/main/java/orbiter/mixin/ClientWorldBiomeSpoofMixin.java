@@ -25,7 +25,7 @@ public abstract class ClientWorldBiomeSpoofMixin {
     @Unique
     private static RegistryAccess orbiter$cachedRegistry;
 
-    @Inject(method = "getUncachedNoiseBiome", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "getUncachedBiome", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$getBiome(int x, int y, int z, CallbackInfoReturnable<Holder<Biome>> cir) {
         ClientSideThings module = ClientSpoofState.module();
         if (module == null || !module.shouldSpoofBiome()) return;

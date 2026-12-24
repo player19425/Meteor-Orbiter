@@ -520,7 +520,7 @@ public class CrossbowAssist extends Module {
             Mth.cos(yaw) * Mth.cos(pitch)
         ).normalize();
         double dot = look.dot(diff);
-        return Math.toDegrees(Math.acos(Mth.clamp(dot, -1.0, 1.0)));
+        return Math.toDegrees(Math.acos(Math.clamp(dot, -1.0, 1.0)));
     }
 
     private boolean hasLineOfSight(Vec3 from, LivingEntity target) {

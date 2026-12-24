@@ -247,7 +247,8 @@ public class ViewBlocks extends Module {
                 matched += result.matched();
 
                 if (result.complete()) {
-                    scannedChunks.add(chunkLong);
+                    if (scannedChunks.size() > 16384) scannedChunks.clear();
+            scannedChunks.add(chunkLong);
                     chunkCount++;
                     continue;
                 }
@@ -312,9 +313,13 @@ public class ViewBlocks extends Module {
             scanned++;
 
             Color[] colors = getBlockColors(section.getBlockState(lx, ly, lz).getBlock(), fOp, lOp);
-            if (colors == null) continue;
-
             long packed = packCoords(wx, wy, wz);
+            if (colors == null) {
+                FoundBlock stale = posMap.remove(packed);
+                if (stale != null) activeBlocks.remove(stale);
+                continue;
+            }
+
             FoundBlock existing = posMap.get(packed);
             if (existing != null) {
                 existing.fill = colors[0];

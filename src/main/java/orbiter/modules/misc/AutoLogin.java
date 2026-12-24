@@ -439,7 +439,7 @@ public class AutoLogin extends Module {
         for (EditBox box : boxes) {
             box.setValue(pass);
         }
-        button.onPress(new KeyEvent(-1, -1, 0));
+        button.onPress(new KeyEvent(-1, -1, 0, false));
 
         if (oncePerSession.get()) latched = true;
     }
@@ -464,7 +464,7 @@ public class AutoLogin extends Module {
 
         List<EditBox> boxes = new ArrayList<>();
         List<Button> buttons = new ArrayList<>();
-        capturedLayout.visitChildren(element -> {
+        capturedLayout.visitWidgets(element -> {
             if (element instanceof EditBox box) boxes.add(box);
             else if (element instanceof Button button) buttons.add(button);
         });

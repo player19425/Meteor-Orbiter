@@ -610,6 +610,7 @@ public class ServerProtect extends Module {
         lastBossBarSweep = 0;
         itemEntityCount = 0;
         entityTypeCounts.clear();
+        dialogsSuppressedUntilMs = 0L;
     }
 
     @EventHandler
@@ -1130,15 +1131,9 @@ public class ServerProtect extends Module {
 
     private boolean isValidExplosion(ClientboundExplodePacket pkt) {
         double max = maxWorldPos.get();
-        double kb = maxKnockback.get();
         net.minecraft.world.phys.Vec3 center = pkt.center();
         if (!isFinite(center.x) || !isFinite(center.y) || !isFinite(center.z)) return false;
         if (Math.abs(center.x) > max || Math.abs(center.y) > max || Math.abs(center.z) > max) return false;
-        if (pkt.playerKnockback().isPresent()) {
-            net.minecraft.world.phys.Vec3 knock = pkt.playerKnockback().get();
-            if (!isFinite(knock.x) || !isFinite(knock.y) || !isFinite(knock.z)) return false;
-            if (Math.abs(knock.x) > kb || Math.abs(knock.y) > kb || Math.abs(knock.z) > kb) return false;
-        }
         return true;
     }
 
@@ -1310,7 +1305,8 @@ public class ServerProtect extends Module {
 
     private void notifyBlocked(String detail) {
         if (mc.player == null) return;
-        long tick = mc.level == null ? 0L : mc.level.getGameTime();
+        var level = mc.level;
+        long tick = level == null ? 0L : level.getGameTime();
         if (tick != lastBlockedTick) {
             int pending = blockedCountThisTick.getAndSet(0);
             if (pending > 0) {

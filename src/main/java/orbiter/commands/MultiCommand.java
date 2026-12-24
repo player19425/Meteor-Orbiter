@@ -6,11 +6,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import meteordevelopment.meteorclient.commands.Command;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import orbiter.util.GlobalSendLimiter;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -57,7 +58,7 @@ public class MultiCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("help")
             .executes(context -> {
                 for (String line : HELP_TEXT.split("\n")) {
@@ -126,6 +127,10 @@ public class MultiCommand extends Command {
                     error("No {player} placeholder in command: %s", commandTemplate);
                     error("The {player} placeholder is required so the player name is placed at the correct argument position.");
                     break;
+                }
+                if (!GlobalSendLimiter.tryAcquireOne()) {
+                    info("Rate limit reached: sent §6%s§r command(s).", totalCommands);
+                    return;
                 }
                 sendCommand(finalCommand);
                 totalCommands++;
@@ -276,7 +281,7 @@ public class MultiCommand extends Command {
             .orElse(Collections.emptySet());
     }
 
-    private CompletableFuture<Suggestions> suggestInputs(CommandContext<ClientSuggestionProvider> ctx, SuggestionsBuilder builder) {
+    private CompletableFuture<Suggestions> suggestInputs(CommandContext<SuggestionContext> ctx, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining().toLowerCase();
 
         if (remaining.endsWith("{") || remaining.isEmpty() || remaining.endsWith(";")) {

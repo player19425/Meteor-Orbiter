@@ -24,7 +24,6 @@ import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
-import net.minecraft.util.Mth;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -476,6 +475,7 @@ public class ClientSideThings extends Module {
     private int chaosAbsorption;
 
     private GameType realGameMode;
+    private GameType lastSpoofedGameMode;
     private int realLatency = -1;
     private boolean gameModeSpoofed;
     private boolean latencySpoofed;
@@ -498,12 +498,12 @@ public class ClientSideThings extends Module {
 
     private static final Field currentGameModeField = resolveField(
         net.minecraft.client.multiplayer.MultiPlayerGameMode.class,
-        "currentGameMode", "gameMode", "field_2606"
+        "localPlayerMode", "currentGameMode", "gameMode", "field_3719", "field_2606"
     );
 
     private static final Field latencyField = resolveField(
         PlayerInfo.class,
-        "latency", "ping", "field_3725"
+        "latency", "ping", "field_3739", "field_3725"
     );
 
     public ClientSideThings() {
@@ -558,7 +558,11 @@ public class ClientSideThings extends Module {
 
     private void restoreSpoof() {
         if (mc.gameMode != null && realGameMode != null && currentGameModeField != null) {
-            writeGameMode(realGameMode);
+            GameType current = readGameMode();
+            if (lastSpoofedGameMode != null && lastSpoofedGameMode.equals(current)) {
+                writeGameMode(realGameMode);
+            }
+            lastSpoofedGameMode = null;
         }
 
         if (mc.player != null && mc.player.connection != null && realLatency >= 0 && latencyField != null) {
@@ -646,12 +650,17 @@ public class ClientSideThings extends Module {
                 gameModeSpoofed = true;
             }
             writeGameMode(target);
+            lastSpoofedGameMode = target;
             return;
         }
 
         if (gameModeSpoofed) {
-            if (realGameMode != null) writeGameMode(realGameMode);
+            GameType current = readGameMode();
+            if (realGameMode != null && lastSpoofedGameMode != null && lastSpoofedGameMode.equals(current)) {
+                writeGameMode(realGameMode);
+            }
             gameModeSpoofed = false;
+            lastSpoofedGameMode = null;
         }
 
         realGameMode = readGameMode();
@@ -733,12 +742,12 @@ public class ClientSideThings extends Module {
 
         smoothT += 0.35f;
         chaosHealth = (float) (1024.0 + Math.sin(smoothT) * 1024.0);
-        chaosHunger = Mth.clamp((int) Math.round(10 + Math.sin(smoothT * 1.3f) * 10), 0, 20);
-        chaosSat = Mth.clamp((float) (10.0 + Math.cos(smoothT * 1.1f) * 10.0), 0.0f, 20.0f);
-        chaosArmorVal = Mth.clamp((int) Math.round(20 + Math.sin(smoothT * 0.9f) * 20), 0, 40);
-        chaosXpLvl = Mth.clamp((int) Math.round(2500 + Math.sin(smoothT * 0.6f) * 2500), 0, 5000);
-        chaosXpProg = Mth.clamp((float) ((Math.sin(smoothT * 2.2f) + 1.0) / 2.0), 0.0f, 1.0f);
-        chaosAbsorption = Mth.clamp((int) Math.round(1024 + Math.sin(smoothT * 0.7f) * 1024), 0, 2048);
+        chaosHunger = Math.clamp((int) Math.round(10 + Math.sin(smoothT * 1.3f) * 10), 0, 20);
+        chaosSat = Math.clamp((float) (10.0 + Math.cos(smoothT * 1.1f) * 10.0), 0.0f, 20.0f);
+        chaosArmorVal = Math.clamp((int) Math.round(20 + Math.sin(smoothT * 0.9f) * 20), 0, 40);
+        chaosXpLvl = Math.clamp((int) Math.round(2500 + Math.sin(smoothT * 0.6f) * 2500), 0, 5000);
+        chaosXpProg = Math.clamp((float) ((Math.sin(smoothT * 2.2f) + 1.0) / 2.0), 0.0f, 1.0f);
+        chaosAbsorption = Math.clamp((int) Math.round(1024 + Math.sin(smoothT * 0.7f) * 1024), 0, 2048);
     }
 
     private void updateFakeDeathScreen() {
@@ -912,7 +921,7 @@ public class ClientSideThings extends Module {
     public boolean shouldSpoofClientTickRate() { return spoofTickRateEnabled.get(); }
     public float getSpoofClientTickRate() { return spoofTickRate.get().floatValue(); }
     public boolean shouldOverrideUseCooldown(Item item) { return customUseCooldownEnabled.get() && customCooldownItems.get().contains(item); }
-    public int getCustomUseCooldownTicks() { return Mth.clamp(customUseCooldownTicks.get(), 0, 200); }
+    public int getCustomUseCooldownTicks() { return Math.clamp(customUseCooldownTicks.get(), 0, 200); }
 
     public CrosshairStyle getCrosshairStyle() {
         return crosshairStyle.get();
@@ -945,7 +954,7 @@ public class ClientSideThings extends Module {
 
     public float getBossbarPercentOverride() {
         double pct = bossbarPercent.get();
-        return pct < 0.0 ? -1.0f : (float) Mth.clamp(pct, 0.0, 1.0);
+        return pct < 0.0 ? -1.0f : (float) Math.clamp(pct, 0.0, 1.0);
     }
 
     public boolean shouldOverrideBossbarColor() {
@@ -965,7 +974,7 @@ public class ClientSideThings extends Module {
     }
 
     public int getMaxFakeHotbarCount() {
-        return Mth.clamp(maxFakeHotbarCount.get(), 1, 2048);
+        return Math.clamp(maxFakeHotbarCount.get(), 1, 2048);
     }
 
     public boolean isFakeHotbarItemsEnabled() {
@@ -988,18 +997,18 @@ public class ClientSideThings extends Module {
             default -> fallbackCount;
         };
 
-        return Mth.clamp(configured, 1, getMaxFakeHotbarCount());
+        return Math.clamp(configured, 1, getMaxFakeHotbarCount());
     }
 
     public int adjustHotbarCount(int hotbarSlot, int delta) {
         int current = getHotbarSpoofCount(hotbarSlot, 64);
-        int value = Mth.clamp(current + delta, 1, getMaxFakeHotbarCount());
+        int value = Math.clamp(current + delta, 1, getMaxFakeHotbarCount());
         setHotbarCount(hotbarSlot, value);
         return value;
     }
 
     public void setHotbarCount(int hotbarSlot, int value) {
-        int clamped = Mth.clamp(value, 1, getMaxFakeHotbarCount());
+        int clamped = Math.clamp(value, 1, getMaxFakeHotbarCount());
         switch (hotbarSlot) {
             case 0 -> hotbarCount1.set(clamped);
             case 1 -> hotbarCount2.set(clamped);
@@ -1032,7 +1041,7 @@ public class ClientSideThings extends Module {
         int fallback = original == null || original.isEmpty() ? 1 : original.getCount();
         int wanted = getHotbarSpoofCount(hotbarSlot, fallback);
         int allowed = stack.getMaxStackSize() <= 1 ? 1 : getMaxFakeHotbarCount();
-        stack.setCount(Mth.clamp(wanted, 1, allowed));
+        stack.setCount(Math.clamp(wanted, 1, allowed));
         return stack;
     }
 
@@ -1112,6 +1121,7 @@ public class ClientSideThings extends Module {
     @EventHandler
     private void onGameLeft(GameLeftEvent event) {
         showingFakeDeath = false;
+        fakeDeathSettingWasEnabled = false;
         fakeDeathFadeAlpha = 0.0f;
         fakeDeathStartTimeMs = 0;
         realGameMode = null;

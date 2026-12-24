@@ -1,11 +1,8 @@
 package orbiter.util;
 
-import com.mojang.brigadier.tree.CommandNode;
-import com.mojang.brigadier.tree.RootCommandNode;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -21,11 +18,8 @@ public final class ServerCapabilities {
     }
 
     public static ServerCapabilities capture(ClientPacketListener handler) {
-        if (handler == null || handler.getCommands() == null) return new ServerCapabilities(Set.of());
-        RootCommandNode<?> root = handler.getCommands().getRoot();
-        Set<String> names = new HashSet<>();
-        for (CommandNode<?> child : root.getChildren()) names.add(child.getName().toLowerCase(Locale.ROOT));
-        return new ServerCapabilities(names);
+        if (handler == null) return new ServerCapabilities(Set.of());
+        return new ServerCapabilities(CommandTree.rootNames(handler));
     }
 
     public boolean has(String command) {

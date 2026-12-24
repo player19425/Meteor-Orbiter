@@ -12,7 +12,7 @@ import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.Slot;
 
@@ -22,7 +22,7 @@ import static com.mojang.brigadier.Command.SINGLE_SUCCESS;
 
 public class ItemStealerCommand extends Command {
 
-    private static final SuggestionProvider<ClientSuggestionProvider> IDS = (context, builder) -> {
+    private static final SuggestionProvider<SuggestionContext> IDS = (context, builder) -> {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod != null) {
             for (String id : mod.listItems()) builder.suggest(id);
@@ -30,7 +30,7 @@ public class ItemStealerCommand extends Command {
         return builder.buildFuture();
     };
 
-    private static final SuggestionProvider<ClientSuggestionProvider> HOTBAR_PRESETS = (context, builder) -> {
+    private static final SuggestionProvider<SuggestionContext> HOTBAR_PRESETS = (context, builder) -> {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod != null) {
             for (String id : mod.listHotbarPresets()) builder.suggest(id);
@@ -38,7 +38,7 @@ public class ItemStealerCommand extends Command {
         return builder.buildFuture();
     };
 
-    private static final SuggestionProvider<ClientSuggestionProvider> SNAPSHOTS = (context, builder) -> {
+    private static final SuggestionProvider<SuggestionContext> SNAPSHOTS = (context, builder) -> {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod != null) {
             for (String id : mod.listSnapshots()) builder.suggest(id);
@@ -46,7 +46,7 @@ public class ItemStealerCommand extends Command {
         return builder.buildFuture();
     };
 
-    private static final SuggestionProvider<ClientSuggestionProvider> PRESET_NAMES = (context, builder) -> {
+    private static final SuggestionProvider<SuggestionContext> PRESET_NAMES = (context, builder) -> {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod != null) {
             for (String name : mod.getPresetNames()) builder.suggest(name);
@@ -59,7 +59,7 @@ public class ItemStealerCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
 
         builder.then(literal("save").then(argument("id", StringArgumentType.string()).executes(this::save)));
         builder.then(literal("load").then(argument("id", StringArgumentType.string()).suggests(IDS).executes(this::load)));
@@ -92,7 +92,7 @@ public class ItemStealerCommand extends Command {
             .then(argument("name", StringArgumentType.string()).suggests(HOTBAR_PRESETS).executes(this::stealHotbarDelete)));
     }
 
-    private int save(CommandContext<ClientSuggestionProvider> ctx) {
+    private int save(CommandContext<SuggestionContext> ctx) {
         String id = StringArgumentType.getString(ctx, "id");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -102,7 +102,8 @@ public class ItemStealerCommand extends Command {
             if (!mc.player.getMainHandItem().isEmpty()) toSave = mc.player.getMainHandItem().copy();
 
             if (toSave == null && ClientCompat.screen() instanceof AbstractContainerScreen<?> handled) {
-                Slot slot = ((HandledScreenAccessor) handled).getHoveredSlot();
+                net.minecraft.client.gui.components.inventory.SlotWidget widget = ((HandledScreenAccessor) handled).orbiter$getHoveredSlot();
+                Slot slot = widget == null ? null : widget.slot();
                 if (slot != null && !slot.getItem().isEmpty()) toSave = slot.getItem().copy();
             }
 
@@ -129,7 +130,7 @@ public class ItemStealerCommand extends Command {
         return 0;
     }
 
-    private int load(CommandContext<ClientSuggestionProvider> ctx) {
+    private int load(CommandContext<SuggestionContext> ctx) {
         String id = StringArgumentType.getString(ctx, "id");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -143,7 +144,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int delete(CommandContext<ClientSuggestionProvider> ctx) {
+    private int delete(CommandContext<SuggestionContext> ctx) {
         String id = StringArgumentType.getString(ctx, "id");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -155,7 +156,7 @@ public class ItemStealerCommand extends Command {
         return 0;
     }
 
-    private int listLegacy(CommandContext<ClientSuggestionProvider> ctx) {
+    private int listLegacy(CommandContext<SuggestionContext> ctx) {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
         Set<String> ids = mod.listItems();
@@ -172,11 +173,11 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int inject(CommandContext<ClientSuggestionProvider> ctx) {
+    private int inject(CommandContext<SuggestionContext> ctx) {
         return load(ctx);
     }
 
-    private int stealAll(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealAll(CommandContext<SuggestionContext> ctx) {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
 
@@ -194,7 +195,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealSave(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealSave(CommandContext<SuggestionContext> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -212,7 +213,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealLoad(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealLoad(CommandContext<SuggestionContext> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -230,7 +231,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealList(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealList(CommandContext<SuggestionContext> ctx) {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
 
@@ -271,7 +272,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealDumpTrades(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealDumpTrades(CommandContext<SuggestionContext> ctx) {
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
 
@@ -289,7 +290,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealRange(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealRange(CommandContext<SuggestionContext> ctx) {
         int start = IntegerArgumentType.getInteger(ctx, "start");
         int end = IntegerArgumentType.getInteger(ctx, "end");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
@@ -314,7 +315,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealSnapshot(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealSnapshot(CommandContext<SuggestionContext> ctx) {
         String id = StringArgumentType.getString(ctx, "id");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -323,7 +324,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealPreset(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealPreset(CommandContext<SuggestionContext> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }
@@ -346,7 +347,7 @@ public class ItemStealerCommand extends Command {
         return SINGLE_SUCCESS;
     }
 
-    private int stealHotbarDelete(CommandContext<ClientSuggestionProvider> ctx) {
+    private int stealHotbarDelete(CommandContext<SuggestionContext> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         ItemStealer mod = Modules.get().get(ItemStealer.class);
         if (mod == null) { error("ItemStealer not available."); return 0; }

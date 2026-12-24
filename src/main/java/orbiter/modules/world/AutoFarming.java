@@ -316,6 +316,12 @@ public class AutoFarming extends Module {
 
     private void queueReplant(BlockPos pos, CropBlock crop) {
         Item replantItem = crop.asItem();
+        if (replantItem == Items.AIR) {
+            if (crop == net.minecraft.world.level.block.Blocks.WHEAT) replantItem = Items.WHEAT_SEEDS;
+            else if (crop == net.minecraft.world.level.block.Blocks.CARROTS) replantItem = Items.CARROT;
+            else if (crop == net.minecraft.world.level.block.Blocks.POTATOES) replantItem = Items.POTATO;
+            else if (crop == net.minecraft.world.level.block.Blocks.BEETROOTS) replantItem = Items.BEETROOT_SEEDS;
+        }
         if (replantItem == Items.AIR) return;
 
         while (replantQueue.size() >= 128) replantQueue.pollFirst();

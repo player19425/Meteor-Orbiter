@@ -180,6 +180,7 @@ public class WorldEditModule extends CreativeSafetyModule {
     private BlockPos clipboardMin = null;
     private BlockPos clipboardMax = null;
     private BlockPos clipboardOrigin = null;
+    private boolean clipboardCut = false;
 
     private static final Path CLIPBOARD_FILE = Path.of(System.getProperty("user.home"), ".orbiter_clipboard.json");
 
@@ -604,16 +605,16 @@ public class WorldEditModule extends CreativeSafetyModule {
                     clipboardMin = getMin();
                     clipboardMax = getMax();
                     clipboardOrigin = mc.player.blockPosition();
+                    clipboardCut = true;
                     saveClipboard();
-                    OperationBounds b = new OperationBounds(clipboardMin, clipboardMax);
-                    maybeExecute(new OperationRequest("cut", buildFillCommands(b.min, b.max, "minecraft:air"), b.volume(), b, b.center(), true));
-                    info("Cut to clipboard (" + b.volume() + " blocks).");
+                    info("Cut armed (" + getVolume() + " blocks). The source moves when you paste.");
                 }
                 case "copy" -> {
                     if (!requireSelection()) return;
                     clipboardMin = getMin();
                     clipboardMax = getMax();
                     clipboardOrigin = mc.player.blockPosition();
+                    clipboardCut = false;
                     saveClipboard();
                     info("Copied to clipboard (" + getVolume() + " blocks).");
                 }
@@ -629,9 +630,9 @@ public class WorldEditModule extends CreativeSafetyModule {
                     BlockPos dstMin = clipboardMin.offset(dx, dy, dz);
                     BlockPos dstMax = clipboardMax.offset(dx, dy, dz);
                     OperationBounds b = new OperationBounds(dstMin, dstMax);
-                    List<String> cmds = buildCloneCommandsChunked(clipboardMin, clipboardMax, dstMin, true, false);
-                    maybeExecute(new OperationRequest("paste", cmds, b.volume(), b, b.center(), true));
-                    info("Pasted clipboard with offset (" + dx + ", " + dy + ", " + dz + ").");
+                    List<String> cmds = buildCloneCommandsChunked(clipboardMin, clipboardMax, dstMin, true, clipboardCut);
+                    maybeExecute(new OperationRequest(clipboardCut ? "cut+paste" : "paste", cmds, b.volume(), b, b.center(), true));
+                    info("Pasted clipboard with offset (" + dx + ", " + dy + ", " + dz + ")" + (clipboardCut ? ", source moved." : "."));
                 }
                 case "flip" -> {
                     if (!requireSelection()) return;
@@ -1187,6 +1188,8 @@ public class WorldEditModule extends CreativeSafetyModule {
 
         BlockPos min = getMin();
         BlockPos max = getMax();
+        pos1 = min;
+        pos2 = max;
 
         switch (dir) {
             case "north", "n" -> pos1 = new BlockPos(min.getX(), min.getY(), min.getZ() - amount);
@@ -1445,6 +1448,11 @@ public class WorldEditModule extends CreativeSafetyModule {
 
     private List<String> buildFillCommands(BlockPos min, BlockPos max, String blockSpec) {
         List<String> cmds = new ArrayList<>();
+        long vol = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
+        if (vol > 2_000_000L) {
+            warning("Selection too large (%d blocks). Refusing to build a command plan.", vol);
+            return cmds;
+        }
         BlockPattern pattern = parseBlockPattern(blockSpec);
         if (pattern == null) return cmds;
 
@@ -1498,6 +1506,11 @@ public class WorldEditModule extends CreativeSafetyModule {
 
     private List<String> buildReplaceCommands(BlockPos min, BlockPos max, String fromSpec, String toSpec) {
         List<String> cmds = new ArrayList<>();
+        long vol = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
+        if (vol > 2_000_000L) {
+            warning("Selection too large (%d blocks). Refusing to build a command plan.", vol);
+            return cmds;
+        }
 
         if (isPatternExpression(fromSpec)) {
             error("Replace source must be a single block, not a pattern.");
@@ -1692,13 +1705,25 @@ public class WorldEditModule extends CreativeSafetyModule {
         return cmds;
     }
 
-    private List<String> buildCloneCommandsChunked(BlockPos srcMin, BlockPos srcMax, BlockPos dstMin, boolean forceMode, boolean moveMode) {
-        List<String> cmds = new ArrayList<>();
+    private List<String> buildCloneCommandsChunked(BlockPos srcMin, BlockPos srcMax, BlockPos dstMin, boolean forceMode, boolean moveMode) {        List<String> cmds = new ArrayList<>();
         int cs = fillChunkSize.get();
+        int ox = dstMin.getX() - srcMin.getX();
+        int oy = dstMin.getY() - srcMin.getY();
+        int oz = dstMin.getZ() - srcMin.getZ();
 
-        for (int x = srcMin.getX(); x <= srcMax.getX(); x += cs) {
-            for (int y = srcMin.getY(); y <= srcMax.getY(); y += cs) {
-                for (int z = srcMin.getZ(); z <= srcMax.getZ(); z += cs) {
+        List<Integer> xs = new ArrayList<>();
+        for (int x = srcMin.getX(); x <= srcMax.getX(); x += cs) xs.add(x);
+        List<Integer> ys = new ArrayList<>();
+        for (int y = srcMin.getY(); y <= srcMax.getY(); y += cs) ys.add(y);
+        List<Integer> zs = new ArrayList<>();
+        for (int z = srcMin.getZ(); z <= srcMax.getZ(); z += cs) zs.add(z);
+        if (ox > 0) java.util.Collections.reverse(xs);
+        if (oy > 0) java.util.Collections.reverse(ys);
+        if (oz > 0) java.util.Collections.reverse(zs);
+
+        for (int x : xs) {
+            for (int y : ys) {
+                for (int z : zs) {
                     int x2 = Math.min(x + cs - 1, srcMax.getX());
                     int y2 = Math.min(y + cs - 1, srcMax.getY());
                     int z2 = Math.min(z + cs - 1, srcMax.getZ());
@@ -2245,7 +2270,7 @@ public class WorldEditModule extends CreativeSafetyModule {
     }
 
     private int clampExtent(int value) {
-        return Math.max(0, value);
+        return Math.max(0, Math.min(128, value));
     }
 
     private String formatTeleportCommand(BlockPos pos) {
@@ -2293,7 +2318,7 @@ public class WorldEditModule extends CreativeSafetyModule {
         if (clipboardMin == null || clipboardMax == null || clipboardOrigin == null) return;
 
         try {
-            String data = String.format("%d,%d,%d,%d,%d,%d,%d,%d,%d", clipboardMin.getX(), clipboardMin.getY(), clipboardMin.getZ(), clipboardMax.getX(), clipboardMax.getY(), clipboardMax.getZ(), clipboardOrigin.getX(), clipboardOrigin.getY(), clipboardOrigin.getZ());
+            String data = String.format("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", clipboardMin.getX(), clipboardMin.getY(), clipboardMin.getZ(), clipboardMax.getX(), clipboardMax.getY(), clipboardMax.getZ(), clipboardOrigin.getX(), clipboardOrigin.getY(), clipboardOrigin.getZ(), clipboardCut ? 1 : 0);
             Files.writeString(CLIPBOARD_FILE, data);
         } catch (IOException e) {
             error("Failed to save clipboard: " + e.getMessage());
@@ -2305,11 +2330,12 @@ public class WorldEditModule extends CreativeSafetyModule {
             if (!Files.exists(CLIPBOARD_FILE)) return;
             String data = Files.readString(CLIPBOARD_FILE).trim();
             String[] p = data.split(",");
-            if (p.length != 9) return;
+            if (p.length != 9 && p.length != 10) return;
 
             clipboardMin = new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
             clipboardMax = new BlockPos(Integer.parseInt(p[3]), Integer.parseInt(p[4]), Integer.parseInt(p[5]));
             clipboardOrigin = new BlockPos(Integer.parseInt(p[6]), Integer.parseInt(p[7]), Integer.parseInt(p[8]));
+            clipboardCut = p.length == 10 && "1".equals(p[9]);
 
             long volume = (long) (clipboardMax.getX() - clipboardMin.getX() + 1) * (clipboardMax.getY() - clipboardMin.getY() + 1) * (clipboardMax.getZ() - clipboardMin.getZ() + 1);
             info("Loaded clipboard from file (" + volume + " blocks).");

@@ -97,7 +97,7 @@ public class AutoFind extends Module {
         .name("scan-radius-chunks")
         .description("Chunk radius to scan around the player (LocalRadius mode).")
         .defaultValue(5)
-        .min(1).sliderRange(1, 16)
+        .min(1).max(16).sliderRange(1, 16)
         .visible(() -> scanMode.get() == ScanMode.LocalRadius)
         .build());
 
@@ -165,7 +165,7 @@ public class AutoFind extends Module {
         .name("chunks-per-tick")
         .description("How many chunks to scan each scan tick during world sweep.")
         .defaultValue(8)
-        .min(1).sliderRange(1, 64)
+        .min(1).max(64).sliderRange(1, 64)
         .visible(() -> scanMode.get() == ScanMode.WorldSweep)
         .build());
 
@@ -173,7 +173,7 @@ public class AutoFind extends Module {
         .name("scan-budget-ms")
         .description("Milliseconds per tick the sweep may spend scanning.")
         .defaultValue(10)
-        .min(1).sliderRange(1, 50)
+        .min(1).max(200).sliderRange(1, 50)
         .visible(() -> scanMode.get() == ScanMode.WorldSweep)
         .build());
 
@@ -384,6 +384,8 @@ public class AutoFind extends Module {
     private final Set<BlockPos> renderStoragePositions = new LinkedHashSet<>();
     private final Map<BlockPos, Color> renderStorageColors = new HashMap<>();
     private int tickCounter = 0;
+    private long scanDeadline = Long.MAX_VALUE;
+    private boolean scanAborted = false;
     private ClientLevel lastLevel = null;
     private boolean logFailureNotified = false;
 
@@ -500,6 +502,7 @@ public class AutoFind extends Module {
         int r = scanRadius.get();
 
         int budget = 2;
+        scanDeadline = System.nanoTime() + scanBudgetMs.get() * 1_000_000L;
         for (int cx = playerChunkX - r; cx <= playerChunkX + r && budget > 0; cx++) {
             for (int cz = playerChunkZ - r; cz <= playerChunkZ + r && budget > 0; cz++) {
                 if (scanPattern.get() == ScanPattern.Circular) {
@@ -514,8 +517,9 @@ public class AutoFind extends Module {
                 LevelChunk chunk = loadedChunk(cx, cz);
                 if (chunk == null) continue;
 
-                scannedChunks.add(cp);
                 scanChunk(chunk, cp);
+                if (scanAborted) break;
+                scannedChunks.add(cp);
                 budget--;
                 trimScannedChunks();
             }
@@ -569,6 +573,7 @@ public class AutoFind extends Module {
         int cpt = chunksPerTick.get();
         int scannedThisTick = 0;
         long deadline = System.nanoTime() + scanBudgetMs.get() * 1_000_000L;
+        scanDeadline = deadline;
 
         while (scannedThisTick < cpt) {
             int cx = wrapChunkX((int) flightX >> 4);
@@ -579,8 +584,9 @@ public class AutoFind extends Module {
                 LevelChunk chunk = loadedChunk(cx, cz);
                 if (chunk == null) break;
 
-                scannedChunks.add(cp);
                 scanChunk(chunk, cp);
+                if (scanAborted) break;
+                scannedChunks.add(cp);
                 totalSweepChunksScanned++;
                 scannedThisTick++;
                 trimScannedChunks();
@@ -714,6 +720,7 @@ public class AutoFind extends Module {
     }
 
     private void scanChunk(LevelChunk chunk, ChunkPos cp) {
+        scanAborted = false;
         int startX = cp.getMinBlockX();
         int startZ = cp.getMinBlockZ();
         BlockPos centerOfChunk = new BlockPos(startX + 8, 64, startZ + 8);
@@ -782,6 +789,7 @@ public class AutoFind extends Module {
             for (int x = startX; x < startX + 16; x++) {
                 for (int z = startZ; z < startZ + 16; z++) {
                     for (int y = minY; y < maxY; y++) {
+                        if ((y & 15) == 0 && System.nanoTime() >= scanDeadline) { scanAborted = true; return; }
                         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos(x, y, z);
                         if (isExcluded(mpos)) continue;
                         BlockState state = chunk.getBlockState(mpos);
@@ -941,7 +949,7 @@ public class AutoFind extends Module {
         } catch (IOException e) {
             if (logFailureNotified) return;
             logFailureNotified = true;
-            error("AutoFind could not write its log file: " + e.getMessage());
+            error("AutoFind could not write its log file: %s", e.getMessage());
         }
     }
 

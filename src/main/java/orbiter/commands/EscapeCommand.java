@@ -5,7 +5,7 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import static com.mojang.brigadier.Command.SINGLE_SUCCESS;
 
@@ -15,14 +15,14 @@ public class EscapeCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("sky")
             .executes(context -> {
                 ForceInvisibility module = getModule();
                 if (module == null) return SINGLE_SUCCESS;
 
-                module.requestEscapeSky(null);
                 ensureEnabled(module);
+                module.requestEscapeSky(null);
                 info("Sky escape started with module default Y.");
                 return SINGLE_SUCCESS;
             })
@@ -32,8 +32,8 @@ public class EscapeCommand extends Command {
                     if (module == null) return SINGLE_SUCCESS;
 
                     double y = DoubleArgumentType.getDouble(context, "y");
-                    module.requestEscapeSky(y);
                     ensureEnabled(module);
+                    module.requestEscapeSky(y);
                     info("Sky escape started at Y %s.", Math.round(y));
                     return SINGLE_SUCCESS;
                 })));
@@ -42,8 +42,8 @@ public class EscapeCommand extends Command {
             ForceInvisibility module = getModule();
             if (module == null) return SINGLE_SUCCESS;
 
-            module.requestEscapeBedrock();
             ensureEnabled(module);
+            module.requestEscapeBedrock();
             info("Bedrock escape started.");
             return SINGLE_SUCCESS;
         }));

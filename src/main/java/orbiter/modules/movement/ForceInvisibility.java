@@ -207,8 +207,8 @@ extends Module {
     private boolean escapeBurstPending;
     private int escapeBurstRetriesLeft;
     private int escapeBurstRetryTicks;
-    private final Deque<QueuedAction> actionQueue;
-    private QueuedAction activeAction;
+    private final java.util.concurrent.ConcurrentLinkedDeque<QueuedAction> actionQueue;
+    private volatile QueuedAction activeAction;
     private int activeActionTicks;
     private volatile int movementCooldownTicks;
     private int antiKickTicksLeft;
@@ -325,7 +325,7 @@ extends Module {
         this.escapeBurstPending = false;
         this.escapeBurstRetriesLeft = 0;
         this.escapeBurstRetryTicks = 0;
-        this.actionQueue = new ArrayDeque<QueuedAction>();
+        this.actionQueue = new java.util.concurrent.ConcurrentLinkedDeque<QueuedAction>();
         this.activeAction = null;
         this.activeActionTicks = 0;
         this.movementCooldownTicks = 0;

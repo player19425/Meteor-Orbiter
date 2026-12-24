@@ -399,7 +399,7 @@ public class MaceAssist extends Module {
         ).normalize();
 
         double dot = look.dot(diff);
-        return Math.acos(Mth.clamp(dot, -1.0, 1.0));
+        return Math.acos(Math.clamp(dot, -1.0, 1.0));
     }
 
     private boolean canCriticalHit() {
@@ -497,6 +497,7 @@ public class MaceAssist extends Module {
     @EventHandler
     private void onGameLeft(GameLeftEvent event) {
         target = null;
-        weToggledNoFall = false;
+        toggleNoFall(false);
+        wasAutoSwapped = false;
     }
 }

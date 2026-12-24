@@ -5,7 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import meteordevelopment.meteorclient.commands.Command;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.*;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -185,7 +185,7 @@ public class GivePresetCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(c -> { showList(); return SINGLE_SUCCESS; });
         builder.then(literal("list").executes(c -> { showList(); return SINGLE_SUCCESS; }));
         for (var e : presets.entrySet()) {
@@ -326,6 +326,7 @@ public class GivePresetCommand extends Command {
 
     private ItemStack stackLore(Item item, int count, String n, ChatFormatting c, String l1, String l2) {
         ItemStack s = new ItemStack(item, count);
+        s.setCount(Math.min(count, s.getMaxStackSize()));
         s.set(DataComponents.CUSTOM_NAME, name(n, c));
         s.set(DataComponents.LORE, new ItemLore(List.of(lore(l1), lore(l2), orbiterLore())));
         return s;

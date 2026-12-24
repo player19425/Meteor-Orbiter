@@ -383,7 +383,11 @@ public class FireworkShow extends CreativeSafetyModule {
             launchesPerTick = finaleRemaining;
 
         for (int i = 0; i < launchesPerTick; i++) {
-            if (isOmegaPlusMode()) {
+            if (isOmegaPlusMode() && !inFinale) {
+                if (omegaPlusBudgetLeft < 0) {
+                    int requested = totalFireworks.get() > 0 ? totalFireworks.get() : OMEGA_PLUS_FALLBACK_BUDGET;
+                    omegaPlusBudgetLeft = Math.min(requested, OMEGA_PLUS_HARD_MAX_BUDGET);
+                }
                 if (omegaPlusBudgetLeft == 0) {
                     info("Omega+ budget exhausted. Disabling to prevent freezes.");
                     toggle();
@@ -392,7 +396,7 @@ public class FireworkShow extends CreativeSafetyModule {
             }
             if (!inFinale && totalFireworks.get() > 0 && launchedCount >= totalFireworks.get()) break;
             if (!launchFirework(inFinale ? finaleIndex : launchedCount)) break;
-            if (isOmegaPlusMode() && omegaPlusBudgetLeft > 0) omegaPlusBudgetLeft--;
+            if (isOmegaPlusMode() && !inFinale && omegaPlusBudgetLeft > 0) omegaPlusBudgetLeft--;
             if (inFinale) {
                 finaleIndex++;
                 finaleRemaining--;

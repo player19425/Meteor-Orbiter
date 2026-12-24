@@ -70,7 +70,7 @@ public class RawPacketCapture {
         byte[] raw;
         int processed = 0;
 
-        while ((raw = PENDING_BYTES.poll()) != null && processed < MAX_PACKETS_PER_PASS) {
+        while (processed < MAX_PACKETS_PER_PASS && (raw = PENDING_BYTES.poll()) != null) {
             pendingByteCount.addAndGet(-raw.length);
             processed++;
 

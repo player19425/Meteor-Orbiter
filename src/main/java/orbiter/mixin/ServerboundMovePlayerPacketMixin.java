@@ -26,6 +26,6 @@ public abstract class ServerboundMovePlayerPacketMixin {
     @Redirect(method = "write", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/FriendlyByteBuf;writeFloat(F)Lnet/minecraft/network/FriendlyByteBuf;", ordinal = 1), require = 1)
     private static FriendlyByteBuf orbiter$clampPacketPitch(FriendlyByteBuf buf, float pitch) {
         if (!orbiter$is360Active()) return buf.writeFloat(pitch);
-        return buf.writeFloat(Mth.clamp(pitch, -90f, 90f));
+        return buf.writeFloat(Math.clamp(pitch, -90f, 90f));
     }
 }

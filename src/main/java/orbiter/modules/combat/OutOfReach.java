@@ -738,10 +738,10 @@ public class OutOfReach extends Module {
         Modules modules = Modules.get();
         if (modules == null) return;
         Timer timer = modules.get(Timer.class);
-        if (timer != null) {
+        if (timer != null && timerEnabledByOutOfReach) {
             timer.setOverride(Timer.OFF);
 
-            if (disableTimerModule && timerEnabledByOutOfReach && timer.isActive()) {
+            if (disableTimerModule && timer.isActive()) {
                 timer.toggle();
             }
         }
@@ -762,6 +762,7 @@ public class OutOfReach extends Module {
         cooldownLeft = 0;
         selectedTargetUuid = null;
         selectedTargetName = null;
-        releaseTimerBoost(false);
+        if (timerEnabledByOutOfReach) releaseTimerBoost(true);
+        if (reachEnabledByOutOfReach) releaseReachModule(disableReachOnDeactivate.get());
     }
 }

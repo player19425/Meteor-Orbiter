@@ -498,6 +498,7 @@ public class SwdSaveManager implements AutoCloseable {
             runWriteSynchronized(task);
             return;
         }
+        if (inFlightWrites.get() >= 512) return;
         inFlightWrites.incrementAndGet();
         try {
             diskWorker.execute(() -> {

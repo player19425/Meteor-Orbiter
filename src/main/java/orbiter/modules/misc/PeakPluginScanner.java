@@ -1,6 +1,7 @@
 package orbiter.modules.misc;
 
 import orbiter.Orbiter;
+import orbiter.util.CommandTree;
 import orbiter.util.PeakScanCache;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
@@ -748,7 +749,7 @@ public class PeakPluginScanner extends Module {
 
     private void parseCommandTree() {
         if (mc.player == null || mc.player.connection == null) return;
-        CommandDispatcher<?> dispatcher = mc.player.connection.getCommands();
+        CommandDispatcher<?> dispatcher = CommandTree.dispatcher(mc.player.connection);
         if (dispatcher == null || dispatcher.getRoot() == null) return;
 
         totalCommandsScanned = 0;
@@ -1210,6 +1211,7 @@ public class PeakPluginScanner extends Module {
     private String addObservedPluginCommand(String raw) {
         String token = normalizeCommandToken(raw);
         if (!isTrackableCommandToken(token)) return "";
+        if (observedPluginCommands.size() >= 4096) return "";
         observedPluginCommands.add(token);
         return token;
     }
@@ -1373,9 +1375,7 @@ public class PeakPluginScanner extends Module {
         }
 
         try {
-            java.awt.Toolkit.getDefaultToolkit()
-                .getSystemClipboard()
-                .setContents(new java.awt.datatransfer.StringSelection(sb.toString()), null);
+            mc.keyboardHandler.setClipboard(sb.toString());
             mc.player.sendSystemMessage(txt("§a[PeakScanner] §7Copied §f" + detectedPlugins.size() + " §7plugins to clipboard."));
         } catch (Exception e) {
             mc.player.sendSystemMessage(txt("§c[PeakScanner] Failed to copy: " + e.getMessage()));

@@ -371,7 +371,7 @@ public class AutoTotemPlus extends Module {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     private void onPacketSend(PacketEvent.Send event) {
-        if (!CombatEngine.get().mayAct(this)) return;
+        if (!CombatEngine.get().isFrozen() || !CombatEngine.get().mayAct(this)) return;
         if (event.packet instanceof ServerboundContainerClickPacket || event.packet instanceof ServerboundContainerClosePacket) return;
 
         if (event.packet instanceof ServerboundInteractPacket

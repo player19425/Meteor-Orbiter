@@ -442,11 +442,32 @@ public class BedDefender extends Module {
             || stack.is(Items.LEATHER_LEGGINGS) || stack.is(Items.LEATHER_BOOTS);
     }
 
+    private static int dyeTextureColor(DyeColor color) {
+        return switch (color) {
+            case WHITE -> 0xF9FFFE;
+            case ORANGE -> 0xF9801D;
+            case MAGENTA -> 0xC74EBD;
+            case LIGHT_BLUE -> 0x3AB3DA;
+            case YELLOW -> 0xFED83D;
+            case LIME -> 0x80C71F;
+            case PINK -> 0xF38BAA;
+            case GRAY -> 0x474F52;
+            case LIGHT_GRAY -> 0x9D9D97;
+            case CYAN -> 0x169C9C;
+            case PURPLE -> 0x8932B8;
+            case BLUE -> 0x3C44AA;
+            case BROWN -> 0x835432;
+            case GREEN -> 0x5E7C16;
+            case RED -> 0xB02E26;
+            case BLACK -> 0x1D1D21;
+        };
+    }
+
     private DyeColor closestDye(int rgb) {
         DyeColor best = null;
         double bestDist = Double.MAX_VALUE;
         for (DyeColor color : DyeColor.values()) {
-            int texture = color.getTextureDiffuseColor();
+            int texture = dyeTextureColor(color);
             int dr = ((texture >> 16) & 0xFF) - ((rgb >> 16) & 0xFF);
             int dg = ((texture >> 8) & 0xFF) - ((rgb >> 8) & 0xFF);
             int db = (texture & 0xFF) - (rgb & 0xFF);
@@ -461,7 +482,7 @@ public class BedDefender extends Module {
 
     private boolean adjacentColor(DyeColor bedColor, int armorRgb) {
         if (bedColor == closestDye(armorRgb)) return true;
-        int bedRgb = bedColor.getTextureDiffuseColor();
+        int bedRgb = dyeTextureColor(bedColor);
         int dr = ((bedRgb >> 16) & 0xFF) - ((armorRgb >> 16) & 0xFF);
         int dg = ((bedRgb >> 8) & 0xFF) - ((armorRgb >> 8) & 0xFF);
         int db = (bedRgb & 0xFF) - (armorRgb & 0xFF);

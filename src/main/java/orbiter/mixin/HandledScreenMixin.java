@@ -5,6 +5,7 @@ import orbiter.modules.misc.ItemStealer;
 import orbiter.util.ClientSpoofState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.ContainerInput;
@@ -17,31 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class HandledScreenMixin {
-    @Shadow protected Slot hoveredSlot;
-
-    @Inject(method = "mouseScrolled(DDDD)Z", at = @At("HEAD"), cancellable = true, require = 0)
-    private void orbiter$onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
-        ClientSideThings module = ClientSpoofState.module();
-        if (module == null || !module.isFakeCountEnabled()) return;
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        if (!mc.options.keyShift.isDown()) return;
-        if (hoveredSlot == null || !hoveredSlot.hasItem()) return;
-
-        int hotbarSlot = orbiter$resolveHotbarSlot(hoveredSlot);
-        if (hotbarSlot < 0) return;
-
-        int sign = verticalAmount > 0 ? 1 : (verticalAmount < 0 ? -1 : 0);
-        if (sign == 0) return;
-
-        int delta = module.getCountEditStep() * sign;
-        module.adjustHotbarCount(hotbarSlot, delta);
-        cir.setReturnValue(true);
-    }
+    @Shadow protected abstract SlotWidget getHoveredSlot();
 
     @Inject(method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$onMouseClicked(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+        SlotWidget widget = getHoveredSlot();
+        Slot hoveredSlot = widget == null ? null : widget.slot();
         if (hoveredSlot == null || !hoveredSlot.hasItem()) return;
 
         if (ItemStealer.bypassTrade(hoveredSlot)) {

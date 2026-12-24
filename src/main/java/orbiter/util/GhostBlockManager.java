@@ -28,10 +28,19 @@ public final class GhostBlockManager {
     }
 
     private static final Map<BlockPos, GhostEntry> ghosts = new LinkedHashMap<>();
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> ghostsDimension;
+    private static final int MAX_GHOSTS = 4096;
 
     private static boolean listening;
 
     private GhostBlockManager() {
+    }
+
+    private static void ensureDimension(Minecraft mc) {
+        if (mc.level == null) return;
+        var current = mc.level.dimension();
+        if (ghostsDimension != null && !ghostsDimension.equals(current)) ghosts.clear();
+        ghostsDimension = current;
     }
 
     private static void touch() {
@@ -41,6 +50,7 @@ public final class GhostBlockManager {
             @EventHandler
             private void onGameLeft(GameLeftEvent event) {
                 ghosts.clear();
+                ghostsDimension = null;
             }
         });
     }
@@ -82,6 +92,8 @@ public final class GhostBlockManager {
     public static boolean create(BlockPos pos, String blockSpec) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
+        ensureDimension(mc);
+        if (ghosts.size() >= MAX_GHOSTS && !ghosts.containsKey(pos)) return false;
 
         BlockSpec spec = parse(blockSpec);
         if (!spec.ok()) return false;
@@ -101,6 +113,7 @@ public final class GhostBlockManager {
     public static boolean delete(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
+        ensureDimension(mc);
 
         GhostEntry entry = ghosts.get(pos);
         if (entry == null) return false;

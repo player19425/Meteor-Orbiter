@@ -88,7 +88,7 @@ public class CombatEngine {
         if (request.mode() == CombatRequest.Mode.Silent && mc.getConnection() != null) {
             mc.getConnection().send(new ServerboundMovePlayerPacket.Rot(
                 Mth.wrapDegrees(SilentRotationHandler.pendingYaw()),
-                Mth.clamp(SilentRotationHandler.pendingPitch(), -90f, 90f),
+                Math.clamp(SilentRotationHandler.pendingPitch(), -90f, 90f),
                 mc.player.onGround(), mc.player.horizontalCollision));
         }
     }

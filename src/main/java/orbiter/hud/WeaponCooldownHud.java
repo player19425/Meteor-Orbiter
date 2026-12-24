@@ -86,7 +86,7 @@ public class WeaponCooldownHud extends HudElement {
             text = readyText.get();
         } else {
             String fmt = cooldownFormat.get();
-            if (fmt == null || !fmt.contains("%")) fmt = "%.2fs";
+            if (fmt == null || fmt.length() > 32 || !fmt.contains("%") || fmt.matches(".*%\\d{3,}.*")) fmt = "%.2fs";
             try {
                 text = String.format(fmt, seconds);
             } catch (Exception e) {

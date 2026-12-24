@@ -449,7 +449,6 @@ public class ItemStealer extends Module {
         if (m.notify.get()) m.info("Shift-clone: " + clone.getItemName().getString() + " x" + clone.getCount());
 
         if (m.shiftClickCancelPacket.get()) {
-            m.pendingCancelSlot = slotIndex;
             return true;
         }
         return false;
@@ -614,6 +613,7 @@ public class ItemStealer extends Module {
         }
 
         if (!player.getInventory().add(clone)) {
+            if (autoSteal.get()) return false;
             ItemEntity entity = new ItemEntity(mc.level, player.getX(), player.getY(), player.getZ(), clone);
             mc.level.addEntity(entity);
         }
@@ -664,7 +664,6 @@ public class ItemStealer extends Module {
         ItemStack copy = m.perfectClone(result);
         m.injectClonedIntoInventory(copy);
         if (m.notify.get()) m.info("Trade bypassed: " + copy.getItemName().getString() + " x" + copy.getCount());
-        m.pendingCancelSlot = slot.index;
         return true;
     }
 

@@ -28,6 +28,7 @@ public abstract class LivingEntitySpoofMixin {
 
     @Inject(method = "getArmorValue", at = @At("HEAD"), cancellable = true, require = 0)
     private void orbiter$getArmor(CallbackInfoReturnable<Integer> cir) {
+        if (!ClientSpoofState.isHudRenderScope()) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null || !module.shouldFakeArmor()) return;
 
@@ -40,6 +41,7 @@ public abstract class LivingEntitySpoofMixin {
 
     @Inject(method = "getItemBySlot", at = @At("RETURN"), cancellable = true, require = 0)
     private void orbiter$getItemBySlot(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir) {
+        if (!ClientSpoofState.isHudRenderScope()) return;
         ClientSideThings module = ClientSpoofState.module();
         if (module == null) return;
 

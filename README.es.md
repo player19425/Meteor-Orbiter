@@ -4,7 +4,7 @@
   <p>Un addon para <a href="https://meteorclient.com/">Meteor Client</a> que añade más de 60 módulos, comandos propios y elementos de HUD para anarquía, griefing y calidad de vida.</p>
 
   <a href="https://github.com/player19425/Meteor-Orbiter/releases"><img src="https://img.shields.io/badge/Version-1.0.6-orange" alt="Version"></a>
-  <img src="https://img.shields.io/badge/Minecraft-26.3%20%7C%2026.2%20%7C%2026.1.2%20%7C%201.21.11-blue" alt="Versiones de Minecraft soportadas">
+  <img src="https://img.shields.io/badge/Minecraft-26.4.1%20%7C%2026.3%20%7C%2026.2%20%7C%2026.1.2%20%7C%201.21.11-blue" alt="Versiones de Minecraft soportadas">
   <img src="https://img.shields.io/badge/Java-25%20%7C%2021-green" alt="Versión de Java">
   <a href="https://github.com/player19425/Meteor-Orbiter/releases"><img src="https://img.shields.io/github/downloads/player19425/Meteor-Orbiter/total?style=flat" alt="Descargas"></a>
   <a href="https://github.com/player19425/Meteor-Orbiter/stargazers"><img src="https://img.shields.io/github/stars/player19425/Meteor-Orbiter?style=flat&cacheSeconds=3600" alt="Estrellas"></a>
@@ -35,14 +35,15 @@ Todo está organizado en cinco categorías dentro del juego:
 
 | Minecraft | Meteor | Java | Plugin de Loom |
 |---|---|---|---|
+| 26.4.1 / 26.4 | 26.4.1 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.3 | 26.3 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.2 | 26.2 | 25+ | `net.fabricmc.fabric-loom` |
 | 26.1.2 | 26.1.2 | 25+ | `net.fabricmc.fabric-loom` |
 | 1.21.11 | 1.21.11 | 21+ | `net.fabricmc.fabric-loom` |
 
-En todas las versiones hace falta [Fabric Loader](https://fabricmc.net/use/installer/) 0.19.3 o superior.
+En todas las versiones hace falta [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 o superior.
 
-Cada versión publicada tiene su propio tag con el proyecto entero en la raíz, así que cualquiera de ellas se puede comprobar y compilar por separado. La rama `26.3` es la que se sigue actualizando.
+Cada versión publicada tiene su propio tag con el proyecto entero en la raíz, así que cualquiera de ellas se puede comprobar y compilar por separado. La rama `26.4.1` es la que se sigue actualizando.
 
 # Compilar
 
@@ -50,7 +51,7 @@ Cada versión publicada tiene su propio tag con el proyecto entero en la raíz, 
 gradlew build
 ```
 
-El jar queda en `build/libs/meteor-orbiter-1.0.6-26.3.jar`.
+El jar queda en `build/libs/meteor-orbiter-1.0.6-26.4.1.jar`.
 
 | Comando | Qué hace |
 |---|---|

@@ -598,7 +598,7 @@ public class AntiStaff extends Module {
         if (now - lastLeaveMs < 1000) return;
         lastLeaveMs = now;
 
-        warning("[AntiStaff] " + reason);
+        warning("%s", "[AntiStaff] " + reason);
         Component text = Component.literal("[AntiStaff] " + reason);
 
         if (mc.getConnection() != null) mc.getConnection().getConnection().disconnect(text);
@@ -609,8 +609,8 @@ public class AntiStaff extends Module {
 
     private void emitAlert(String message, String playerName, boolean high) {
         if (chatAlerts.get()) {
-            if (high) warning(message);
-            else info(message);
+            if (high) warning("%s", message);
+            else info("%s", message);
         }
         if (toastNotifications.get() && ClientCompat.toastManager() != null) {
             ClientCompat.toastManager().addToast(new SystemToast(
@@ -665,6 +665,7 @@ public class AntiStaff extends Module {
             String self = mc.player.getGameProfile().name();
             if (self != null && namesEqual(self, name)) return true;
         }
+        if (ignoreFriends.get() && name != null && !name.isBlank() && Friends.get().get(name) != null) return true;
         return false;
     }
 

@@ -706,6 +706,7 @@ public class AutoShop extends Module {
                 for (int z = -range; z <= range; z++) {
                     BlockPos pos = origin.offset(x, y, z);
                     if (fullChests.contains(pos) || !isDepositContainer(mc.level.getBlockState(pos))) continue;
+                    if (!mc.player.isWithinBlockInteractionRange(pos, 1.0)) continue;
                     double distance = mc.player.distanceToSqr(Vec3.atCenterOf(pos));
                     if (distance < bestDistance) {
                         bestDistance = distance;
@@ -727,10 +728,16 @@ public class AutoShop extends Module {
         if (pos == null) return;
         fullChests.add(pos);
         BlockState state = mc.level == null ? null : mc.level.getBlockState(pos);
-        if (state != null && state.is(Blocks.CHEST)) {
+        if (state != null && state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {
+            var type = state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
+            if (type == net.minecraft.world.level.block.state.properties.ChestType.SINGLE) return;
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockPos adjacent = pos.relative(direction);
-                if (isDepositContainer(mc.level.getBlockState(adjacent))) fullChests.add(adjacent);
+                BlockState adjacentState = mc.level.getBlockState(adjacent);
+                if (adjacentState.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
+                    && adjacentState.getValue(net.minecraft.world.level.block.ChestBlock.TYPE) != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
+                    fullChests.add(adjacent);
+                }
             }
         }
     }

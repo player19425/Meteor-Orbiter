@@ -45,6 +45,9 @@ public final class PeakScanCache {
         Map<String, Entry> entries = new LinkedHashMap<>();
     }
 
+    private static CacheFile memory;
+    private static boolean memoryLoaded;
+
     private PeakScanCache() {
     }
 
@@ -56,15 +59,24 @@ public final class PeakScanCache {
         return new File("peakscan_cache.json.bak");
     }
 
+    private static CacheFile load() {
+        if (!memoryLoaded) {
+            memory = read(file());
+            memoryLoaded = true;
+        }
+        return memory;
+    }
+
     public static synchronized Entry get(String address) {
         if (address == null || address.isBlank()) return null;
-        CacheFile cache = read(file());
+        CacheFile cache = load();
         if (cache == null || cache.entries == null) return null;
 
         Entry newest = null;
         for (Map.Entry<String, Entry> item : cache.entries.entrySet()) {
             String key = item.getKey();
             if (!key.equals(address) && !key.startsWith(address + "|")) continue;
+            if (item.getValue() == null) continue;
             if (newest == null || item.getValue().scannedAtMs > newest.scannedAtMs) {
                 newest = item.getValue();
             }
@@ -74,8 +86,10 @@ public final class PeakScanCache {
 
     public static synchronized void put(String address, Entry entry) {
         if (address == null || address.isBlank() || entry == null) return;
-        CacheFile cache = read(file());
+        CacheFile cache = load();
         if (cache == null) cache = new CacheFile();
+        memory = cache;
+        if (cache.entries == null) cache.entries = new LinkedHashMap<>();
         entry.address = address;
         cache.entries.put(address, entry);
         trim(cache);
@@ -93,6 +107,7 @@ public final class PeakScanCache {
         long bytes = 32L;
         for (Map.Entry<String, Entry> item : sorted) {
             if (retained.size() >= MAX_ENTRIES) break;
+            if (item.getValue() == null) continue;
             long size = GSON.toJson(item.getValue()).getBytes(StandardCharsets.UTF_8).length;
             if (!retained.isEmpty() && bytes + size > MAX_BYTES) break;
             retained.put(item.getKey(), item.getValue());

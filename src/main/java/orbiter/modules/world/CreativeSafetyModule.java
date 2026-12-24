@@ -1,6 +1,7 @@
 package orbiter.modules.world;
 
 import orbiter.Orbiter;
+import orbiter.util.CommandTree;
 import orbiter.util.CommandUtils;
 import orbiter.util.GlobalSendLimiter;
 import orbiter.util.NetworkOptimizer;
@@ -94,9 +95,7 @@ public abstract class CreativeSafetyModule extends Module {
 
     private boolean hasGameruleCommand() {
         if (mc.player == null || mc.player.connection == null) return false;
-        var dispatcher = mc.player.connection.getCommands();
-        return dispatcher != null && dispatcher.getRoot() != null
-                && dispatcher.getRoot().getChild("gamerule") != null;
+        return CommandTree.hasCommand(mc.player.connection, "gamerule");
     }
 
     private void sendFeedbackGamerule(boolean enabled) {
